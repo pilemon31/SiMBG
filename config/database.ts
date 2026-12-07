@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
@@ -6,12 +7,27 @@ import { defineConfig } from '@adonisjs/lucid'
  * Turso (libSQL) dipakai jika TURSO_DATABASE_URL diisi, misalnya di Render.
  * Driver @libsql/sqlite3 membaca token dari query string URL.
  */
-const tursoUrl = env.get('TURSO_DATABASE_URL')
+// Test selalu memakai SQLite lokal, karena test suite me-rollback semua migrasi.
+const tursoUrl = app.inTest ? undefined : env.get('TURSO_DATABASE_URL')
 const tursoToken = env.get('TURSO_AUTH_TOKEN')
 const tursoFilename =
   tursoUrl && tursoToken
     ? `${tursoUrl}${tursoUrl.includes('?') ? '&' : '?'}authToken=${encodeURIComponent(tursoToken)}`
     : tursoUrl
+
+/**
+ * @libsql/sqlite3 memakai shim fetch berbasis node-fetch yang menggantung di
+ * Node 24 saat respons cukup besar (puluhan baris). Ganti dengan fetch
+ * bawaan Node sebelum koneksi pertama dibuat.
+ */
+if (tursoUrl) {
+  const shim = createRequire(import.meta.url)('@libsql/isomorphic-fetch')
+  Object.assign(shim, {
+    fetch: globalThis.fetch,
+    Request: globalThis.Request,
+    Headers: globalThis.Headers,
+  })
+}
 
 const dbConfig = defineConfig({
   /**

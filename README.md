@@ -67,15 +67,15 @@ Kasus uji pertama adalah contoh hitung PRD: kalori 95%, protein 80%, lemak 120%,
 
 ## Deploy
 
-### Gratis: Render + Turso
+### Gratis: Vercel + Turso
 
-Paket gratis Render tidak punya disk permanen, jadi basis data disimpan di [Turso](https://turso.tech) (SQLite online). Aplikasi otomatis memakai Turso jika `TURSO_DATABASE_URL` diisi.
+Vercel tidak punya disk permanen, jadi basis data disimpan di [Turso](https://turso.tech) (SQLite online). Aplikasi otomatis memakai Turso jika `TURSO_DATABASE_URL` diisi.
 
 1. Di Turso, buat database lalu salin **Database URL** (`libsql://...turso.io`) dan buat **token**.
-2. Di Render, pilih **New → Blueprint**, hubungkan repo ini. Render membaca `render.yaml`.
-3. Isi `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` saat diminta, lalu deploy.
+2. Di Vercel, impor repo ini. Pengaturan build sudah ada di `vercel.json`, jadi Framework Preset dibiarkan **Other**.
+3. Di **Environment Variables**, isi `APP_KEY` (hasil `node ace generate:key --show`), `TURSO_DATABASE_URL`, dan `TURSO_AUTH_TOKEN`, lalu deploy.
 
-Migrasi dan seeder berjalan otomatis setiap server start. Paket gratis Render tidur setelah 15 menit tanpa pengunjung; kunjungan pertama setelahnya butuh sekitar 30–60 detik.
+`scripts/vercel-build.mjs` membangun aplikasi, menjalankan migrasi dan seeder ke Turso, lalu mengemas aplikasi sebagai satu fungsi serverless (`vercel/handler.mjs`) dengan isi `public/` sebagai aset statis. Variabel lain punya nilai bawaan di `vercel/env_defaults.mjs` (misalnya `PARAMETERS_READONLY=true`) dan bisa ditimpa dari dashboard.
 
 ### Manual (server dengan disk sendiri)
 
