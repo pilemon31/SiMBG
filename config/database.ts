@@ -2,11 +2,22 @@ import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
 
+/**
+ * Turso (libSQL) dipakai jika TURSO_DATABASE_URL diisi, misalnya di Render.
+ * Driver @libsql/sqlite3 membaca token dari query string URL.
+ */
+const tursoUrl = env.get('TURSO_DATABASE_URL')
+const tursoToken = env.get('TURSO_AUTH_TOKEN')
+const tursoFilename =
+  tursoUrl && tursoToken
+    ? `${tursoUrl}${tursoUrl.includes('?') ? '&' : '?'}authToken=${encodeURIComponent(tursoToken)}`
+    : tursoUrl
+
 const dbConfig = defineConfig({
   /**
    * Default connection used for all queries.
    */
-  connection: 'sqlite',
+  connection: tursoUrl ? 'libsql' : 'sqlite',
 
   /**
    * Pretty-print SQL debug output in development logs.
@@ -98,22 +109,21 @@ const dbConfig = defineConfig({
     // },
 
     /**
-     * libSQL (Turso) connection.
-     * Install package to switch: npm install @libsql/client
+     * libSQL (Turso) connection, aktif jika TURSO_DATABASE_URL diisi.
      */
-    // libsql: {
-    //   client: 'libsql',
-    //   connection: {
-    //     url: env.get('LIBSQL_URL'),
-    //     authToken: env.get('LIBSQL_AUTH_TOKEN'),
-    //   },
-    //   useNullAsDefault: true,
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   debug: app.inDev,
-    // },
+    libsql: {
+      client: 'libsql',
+      connection: {
+        filename: tursoFilename ?? '',
+      },
+      useNullAsDefault: true,
+      migrations: {
+        naturalSort: true,
+        paths: ['database/migrations'],
+      },
+      schemaGeneration: { enabled: false },
+      debug: app.inDev,
+    },
   },
 })
 

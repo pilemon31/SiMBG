@@ -67,6 +67,18 @@ Kasus uji pertama adalah contoh hitung PRD: kalori 95%, protein 80%, lemak 120%,
 
 ## Deploy
 
+### Gratis: Render + Turso
+
+Paket gratis Render tidak punya disk permanen, jadi basis data disimpan di [Turso](https://turso.tech) (SQLite online). Aplikasi otomatis memakai Turso jika `TURSO_DATABASE_URL` diisi.
+
+1. Di Turso, buat database lalu salin **Database URL** (`libsql://...turso.io`) dan buat **token**.
+2. Di Render, pilih **New → Blueprint**, hubungkan repo ini. Render membaca `render.yaml`.
+3. Isi `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` saat diminta, lalu deploy.
+
+Migrasi dan seeder berjalan otomatis setiap server start. Paket gratis Render tidur setelah 15 menit tanpa pengunjung; kunjungan pertama setelahnya butuh sekitar 30–60 detik.
+
+### Manual (server dengan disk sendiri)
+
 ```bash
 node ace build
 cd build

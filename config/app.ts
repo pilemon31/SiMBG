@@ -32,6 +32,13 @@ export const http = defineConfig({
    */
   useAsyncLocalStorage: false,
 
+  /**
+   * Di hosting seperti Render, request datang lewat proxy. TRUST_PROXY=true
+   * membuat request.ip() membaca X-Forwarded-For, sehingga rate limit
+   * berlaku per pengunjung, bukan per proxy.
+   */
+  ...(env.get('TRUST_PROXY', false) ? { trustProxy: () => true } : {}),
+
   router: {
     matcher: 'tree',
   },

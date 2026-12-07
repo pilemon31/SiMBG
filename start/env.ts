@@ -28,6 +28,14 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Basis data (file SQLite di folder tmp/)
   DB_FILE: Env.schema.string.optional(),
 
+  // Turso (libSQL) untuk deployment. Jika TURSO_DATABASE_URL diisi, aplikasi
+  // memakai Turso, bukan file SQLite lokal.
+  TURSO_DATABASE_URL: Env.schema.string.optional(),
+  TURSO_AUTH_TOKEN: Env.schema.string.optional(),
+
+  // Percayai header X-Forwarded-For dari proxy hosting (true di Render)
+  TRUST_PROXY: Env.schema.boolean.optional(),
+
   // Kunci halaman parameter (pengganti login saat demo publik)
   PARAMETERS_READONLY: Env.schema.boolean.optional(),
 
